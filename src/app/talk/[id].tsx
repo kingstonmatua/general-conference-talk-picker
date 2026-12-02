@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,18 +9,24 @@ import { Card } from '@/components/ui/card';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
 import { Icon, Ionicons } from '@/components/ui/icon';
 import { SessionTag } from '@/components/ui/tag';
-import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Palette, Radii, SessionTagColors, Spacing } from '@/constants/theme';
 import { formatTalkMeta, getTalkById } from '@/data/talks';
 import { useAuth } from '@/hooks/use-auth';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useDrawRandomTalk } from '@/hooks/use-draw-random-talk';
 import { useTalkStatus } from '@/hooks/use-talk-status';
 
 export default function TalkDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `drawn=1` is set by a draw (use-draw-random-talk.tsx).
+  const { id, drawn } = useLocalSearchParams<{ id: string; drawn?: string }>();
   const router = useRouter();
   const { user } = useAuth();
   const { getStatus, markStudied, unmarkStudied, setFavorite } = useTalkStatus();
   const drawRandomTalk = useDrawRandomTalk();
+  const { isDrawn, putBack } = useDrawBag();
+  // Which talk the Undo was used on (keyed by id so a new draw starts fresh).
+  const [undoneId, setUndoneId] = useState<string | null>(null);
+  const [undoError, setUndoError] = useState<string | null>(null);
 
   const talk = id ? getTalkById(id) : undefined;
 
@@ -60,6 +67,33 @@ export default function TalkDetailScreen() {
               />
             </Pressable>
           </View>
+
+          {drawn === '1' && (isDrawn(talk.id) || undoneId === talk.id) && (
+            <View style={styles.bagBar}>
+              <ThemedText type="metadata" style={styles.bagBarText}>
+                {undoneId === talk.id ? 'Put back in your bag' : 'Taken out of your bag'}
+              </ThemedText>
+              {undoneId !== talk.id && (
+                <Pressable
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  onPress={async () => {
+                    const error = await putBack([talk.id]);
+                    setUndoError(error);
+                    if (!error) setUndoneId(talk.id);
+                  }}>
+                  <ThemedText type="control" style={styles.bagBarAction}>
+                    Undo
+                  </ThemedText>
+                </Pressable>
+              )}
+            </View>
+          )}
+          {undoError && (
+            <ThemedText type="metadata" style={styles.errorText}>
+              {undoError}
+            </ThemedText>
+          )}
 
           <ThemedText type="display">{talk.title}</ThemedText>
           <ThemedText type="body" themeColor="textSecondary">
@@ -150,6 +184,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     marginTop: Spacing.md,
+  },
+  bagBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radii.button,
+    backgroundColor: SessionTagColors.lavender.bg,
+  },
+  bagBarText: {
+    color: Palette.purpleInk,
+    flexShrink: 1,
+  },
+  bagBarAction: {
+    color: Palette.conferencePurple,
+  },
+  errorText: {
+    color: Palette.terracotta,
   },
   actionsCard: {
     gap: Spacing.sm,

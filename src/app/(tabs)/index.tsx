@@ -1,8 +1,9 @@
 import { Link, useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DrawnTalkRow } from '@/components/bag/drawn-talk-row';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,13 +13,23 @@ import { StatTile } from '@/components/ui/stat-tile';
 import { TalkCard } from '@/components/ui/talk-card';
 import { BottomTabInset, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 import { formatTalkMeta, getTalkById } from '@/data/talks';
+import { drawnTalks, TOTAL_TALKS } from '@/lib/draw-bag';
 import { useAuth } from '@/hooks/use-auth';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useTalkStatus } from '@/hooks/use-talk-status';
 
 export default function HomeScreen() {
   const { user } = useAuth();
   const { studiedCount, favoriteIds, currentStreak, getStatus, markStudied } = useTalkStatus();
   const router = useRouter();
+  const { drawnIdsByRecency, putBack } = useDrawBag();
+  const [bagError, setBagError] = useState<string | null>(null);
+
+  // "Your bag": how many talks are left to draw, plus the latest draws so
+  // one can be put back right here (BAG_PLAN.md).
+  const allDrawn = useMemo(() => drawnTalks(drawnIdsByRecency), [drawnIdsByRecency]);
+  const recentDraws = allDrawn.slice(0, 3);
+  const talksLeft = TOTAL_TALKS - allDrawn.length;
 
   // "Continue Studying" = talks you've saved but haven't studied yet.
   // There's no partial in-progress-within-a-talk concept in this app (no
@@ -57,6 +68,50 @@ export default function HomeScreen() {
               Draw a General Conference talk and find something to carry with you.
             </ThemedText>
             <Button label="Draw a Random Talk" variant="accent" onPress={() => router.push('/draw')} />
+          </Card>
+
+          <View style={styles.sectionHeader}>
+            <ThemedText type="section">Your bag</ThemedText>
+            {allDrawn.length > 0 && (
+              <Link href="/drawn" asChild>
+                <ThemedText type="control" style={{ color: Palette.conferencePurple }}>
+                  See all drawn talks →
+                </ThemedText>
+              </Link>
+            )}
+          </View>
+          <Card style={styles.bagCard}>
+            <ThemedText type="body">
+              <ThemedText type="body" style={styles.bagCount}>
+                {talksLeft.toLocaleString()}
+              </ThemedText>
+              {` of ${TOTAL_TALKS.toLocaleString()} talks left in your bag`}
+            </ThemedText>
+            {recentDraws.length === 0 ? (
+              <ThemedText type="body" themeColor="textSecondary">
+                Each talk you draw comes out of your bag, so you won’t get repeats. You can put any of them back later.
+              </ThemedText>
+            ) : (
+              <View>
+                <ThemedText type="eyebrow" style={{ color: Palette.goldInk }}>
+                  Recent draws
+                </ThemedText>
+                {recentDraws.map((talk, i) => (
+                  <DrawnTalkRow
+                    key={talk.id}
+                    talk={talk}
+                    last={i === recentDraws.length - 1}
+                    onPress={() => router.push({ pathname: '/talk/[id]', params: { id: talk.id } })}
+                    onPutBack={async () => setBagError(await putBack([talk.id]))}
+                  />
+                ))}
+              </View>
+            )}
+            {bagError && (
+              <ThemedText type="metadata" style={{ color: Palette.terracotta }}>
+                {bagError}
+              </ThemedText>
+            )}
           </Card>
 
           {!user ? (
@@ -149,6 +204,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 16,
     elevation: 3,
+  },
+  bagCard: {
+    gap: Spacing.sm,
+  },
+  bagCount: {
+    fontWeight: '700',
+    color: Palette.purpleInk,
   },
   statsRow: {
     flexDirection: 'row',

@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthSheet } from '@/components/auth-sheet';
 import { AuthProvider } from '@/hooks/use-auth';
+import { DrawBagProvider } from '@/hooks/use-draw-bag';
 import { DrawRevealProvider } from '@/hooks/use-draw-random-talk';
 import { DrawScopeProvider } from '@/hooks/use-draw-scope';
 import { SocialProvider } from '@/hooks/use-social';
@@ -32,6 +33,7 @@ export default function RootLayout() {
       <AuthProvider>
         <TalkStatusProvider>
         <SocialProvider>
+          <DrawBagProvider>
           <DrawScopeProvider>
           <DrawRevealProvider>
             <AnimatedSplashOverlay />
@@ -40,6 +42,7 @@ export default function RootLayout() {
               <Stack.Screen name="talk/[id]" />
               <Stack.Screen name="invite/[token]" />
               <Stack.Screen name="draw" />
+              <Stack.Screen name="drawn" />
               <Stack.Screen name="account" />
               <Stack.Screen name="privacy" />
               <Stack.Screen name="support" />
@@ -49,6 +52,7 @@ export default function RootLayout() {
             <AuthSheet />
           </DrawRevealProvider>
           </DrawScopeProvider>
+          </DrawBagProvider>
         </SocialProvider>
         </TalkStatusProvider>
       </AuthProvider>

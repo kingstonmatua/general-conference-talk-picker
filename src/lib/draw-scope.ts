@@ -83,6 +83,8 @@ export type ScopeContext = {
   studiedIds: ReadonlySet<string>;
   /** Talk ids to restrict to when scope.savedOnly is on. */
   savedIds: ReadonlySet<string>;
+  /** Talk ids already drawn (out of the bag) — always excluded when given. */
+  drawnIds?: ReadonlySet<string>;
 };
 
 export function talksInScope(scope: DrawScope, ctx: ScopeContext): Talk[] {
@@ -96,6 +98,7 @@ export function talksInScope(scope: DrawScope, ctx: ScopeContext): Talk[] {
     if (speakers.size > 0 && !speakers.has(SPEAKER_KEY_BY_TALK_ID.get(t.id)!)) return false;
     if (scope.unstudiedOnly && ctx.studiedIds.has(t.id)) return false;
     if (scope.savedOnly && !ctx.savedIds.has(t.id)) return false;
+    if (ctx.drawnIds?.has(t.id)) return false;
     return true;
   });
 }

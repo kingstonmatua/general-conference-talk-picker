@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import type { Talk } from '@/data/talks';
 import { useAuth } from '@/hooks/use-auth';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useTalkStatus } from '@/hooks/use-talk-status';
 import { ALL_CATEGORIES, ALL_YEARS, defaultScope, talksInScope, type DrawScope } from '@/lib/draw-scope';
 
@@ -24,6 +25,12 @@ type DrawScopeContextValue = {
    * "you've studied everything here" rather than "this scope is empty".
    */
   studiedInScopeCount: number;
+  /**
+   * Only filled when nothing matches: talks the scope WOULD match if they
+   * hadn't been drawn yet — i.e. "you've drawn everything here". The /draw
+   * empty state offers to put exactly these back in the bag.
+   */
+  drawnInScope: Talk[];
 };
 
 const DrawScopeContext = createContext<DrawScopeContextValue | null>(null);
@@ -76,6 +83,7 @@ function parseSaved(raw: string | null): { scope: DrawScope; unstudiedOverride: 
 export function DrawScopeProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { studiedIdsByRecency, favoriteIds } = useTalkStatus();
+  const { drawnIds } = useDrawBag();
   const [scope, setScope] = useState<DrawScope>(defaultScope);
   const [unstudiedOverride, setUnstudiedOverride] = useState<boolean | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -120,17 +128,28 @@ export function DrawScopeProvider({ children }: { children: ReactNode }) {
       talksInScope(effectiveScope, {
         studiedIds: new Set(studiedIdsByRecency),
         savedIds: new Set(favoriteIds),
+        drawnIds,
       }),
-    [effectiveScope, studiedIdsByRecency, favoriteIds],
+    [effectiveScope, studiedIdsByRecency, favoriteIds, drawnIds],
   );
 
+  // Nothing left to draw: is it because everything here was already drawn?
+  const drawnInScope = useMemo(() => {
+    if (matches.length > 0 || drawnIds.size === 0) return [];
+    return talksInScope(effectiveScope, {
+      studiedIds: new Set(studiedIdsByRecency),
+      savedIds: new Set(favoriteIds),
+    });
+  }, [matches, drawnIds, effectiveScope, studiedIdsByRecency, favoriteIds]);
+
+  // ...or because everything here (still in the bag) is studied?
   const studiedInScopeCount = useMemo(() => {
-    if (matches.length > 0 || !effectiveScope.unstudiedOnly) return 0;
+    if (matches.length > 0 || drawnInScope.length > 0 || !effectiveScope.unstudiedOnly) return 0;
     return talksInScope(
       { ...effectiveScope, unstudiedOnly: false },
-      { studiedIds: new Set(studiedIdsByRecency), savedIds: new Set(favoriteIds) },
+      { studiedIds: new Set(studiedIdsByRecency), savedIds: new Set(favoriteIds), drawnIds },
     ).length;
-  }, [matches, effectiveScope, studiedIdsByRecency, favoriteIds]);
+  }, [matches, drawnInScope, effectiveScope, studiedIdsByRecency, favoriteIds, drawnIds]);
 
   const update = useCallback((partial: Partial<DrawScope>) => {
     changedRef.current = true;
@@ -153,8 +172,8 @@ export function DrawScopeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ scope: effectiveScope, update, reset, apply, matches, studiedInScopeCount }),
-    [effectiveScope, update, reset, apply, matches, studiedInScopeCount],
+    () => ({ scope: effectiveScope, update, reset, apply, matches, studiedInScopeCount, drawnInScope }),
+    [effectiveScope, update, reset, apply, matches, studiedInScopeCount, drawnInScope],
   );
 
   return <DrawScopeContext.Provider value={value}>{children}</DrawScopeContext.Provider>;

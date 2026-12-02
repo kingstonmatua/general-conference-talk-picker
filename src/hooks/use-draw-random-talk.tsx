@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { DRAW_REVEAL_MESSAGES, DrawRevealOverlay } from '@/components/draw-reveal-overlay';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useDrawScope } from '@/hooks/use-draw-scope';
 
 const REVEAL_DURATION_MS = 900;
@@ -31,11 +32,12 @@ const DrawContext = createContext<DrawContextValue | null>(null);
  * Mounted once at the root (see _layout.tsx) rather than as a plain hook,
  * so the "drawing…" reveal overlay is one shared instance — used by the
  * /draw screen's Draw button and "Draw another talk" on the talk screen.
- * (V1's `remaining_ids` bag has no equivalent here: the pool is derived
- * from `talk_status` through the scope.)
+ * The pool is the scope's matches, which already leaves out drawn talks
+ * (use-draw-bag.tsx); the picked talk is then taken out of the bag.
  */
 export function DrawRevealProvider({ children }: { children: ReactNode }) {
   const { matches: scopeMatches } = useDrawScope();
+  const { recordDraw } = useDrawBag();
   const router = useRouter();
   const [isDrawing, setIsDrawing] = useState(false);
   const [revealMessage, setRevealMessage] = useState(DRAW_REVEAL_MESSAGES[0]);
@@ -52,7 +54,10 @@ export function DrawRevealProvider({ children }: { children: ReactNode }) {
       setTimeout(() => {
         const pick = pool[Math.floor(Math.random() * pool.length)];
         setIsDrawing(false);
-        const target = { pathname: '/talk/[id]', params: { id: pick.id } } as const;
+        // Out of the bag (BAG_PLAN.md). `drawn=1` tells the talk screen to
+        // show the "Taken out of your bag · Undo" bar.
+        recordDraw(pick.id);
+        const target = { pathname: '/talk/[id]', params: { id: pick.id, drawn: '1' } } as const;
         if (options?.replace) {
           router.replace(target);
         } else {
@@ -60,7 +65,7 @@ export function DrawRevealProvider({ children }: { children: ReactNode }) {
         }
       }, REVEAL_DURATION_MS);
     },
-    [scopeMatches, router],
+    [scopeMatches, router, recordDraw],
   );
 
   const value = useMemo<DrawContextValue>(() => ({ draw }), [draw]);

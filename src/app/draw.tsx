@@ -11,6 +11,7 @@ import { Pill } from '@/components/ui/pill';
 import { SearchField } from '@/components/ui/search-field';
 import { MaxContentWidth, Palette, Radii, SessionCategoryTag, SessionTagColors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useDrawRandomTalk } from '@/hooks/use-draw-random-talk';
 import { useDrawScope } from '@/hooks/use-draw-scope';
 import { useTalkStatus } from '@/hooks/use-talk-status';
@@ -47,7 +48,9 @@ const SPEAKERS_BY_TALK_COUNT = [...SPEAKER_OPTIONS].sort((a, b) => b.count - a.c
 export default function DrawScreen() {
   const router = useRouter();
   const { user, promptSignUp } = useAuth();
-  const { scope, update, reset, apply, matches, studiedInScopeCount } = useDrawScope();
+  const { scope, update, reset, apply, matches, studiedInScopeCount, drawnInScope } = useDrawScope();
+  const { putBack } = useDrawBag();
+  const [bagError, setBagError] = useState<string | null>(null);
   const { favoriteIds } = useTalkStatus();
   const params = useLocalSearchParams<DrawScopeParams>();
   const [urlReady, setUrlReady] = useState(false);
@@ -94,9 +97,15 @@ export default function DrawScreen() {
     setSpeakerQuery('');
   };
 
-  // Why is nothing matching? Three different situations, three different fixes.
-  const allStudied = matches.length === 0 && studiedInScopeCount > 0;
-  const noSavedTalks = matches.length === 0 && !allStudied && scope.savedOnly && favoriteIds.length === 0;
+  // Why is nothing matching? Four different situations, four different fixes.
+  const allDrawn = matches.length === 0 && drawnInScope.length > 0;
+  const allStudied = matches.length === 0 && !allDrawn && studiedInScopeCount > 0;
+  const noSavedTalks =
+    matches.length === 0 && !allDrawn && !allStudied && scope.savedOnly && favoriteIds.length === 0;
+
+  const putBackScope = async () => {
+    setBagError(await putBack(drawnInScope.map((t) => t.id)));
+  };
 
   const widenScope = () => {
     update({
@@ -204,7 +213,29 @@ export default function DrawScreen() {
             </View>
           </View>
 
-          {matches.length === 0 && (
+          {matches.length === 0 && allDrawn && (
+            <Card style={styles.emptyCard}>
+              <ThemedText type="section">You’ve drawn every talk in this scope.</ThemedText>
+              <ThemedText type="body" themeColor="textSecondary">
+                {`Put ${drawnInScope.length === 1 ? 'it' : `these ${drawnInScope.length.toLocaleString()} talks`} back in your bag to draw ${drawnInScope.length === 1 ? 'it' : 'them'} again, or widen the scope. Putting talks back doesn’t change what you’ve studied.`}
+              </ThemedText>
+              <View style={styles.emptyActions}>
+                <Button
+                  label={drawnInScope.length === 1 ? 'Put it back in your bag' : 'Put these back in your bag'}
+                  variant="primary"
+                  onPress={putBackScope}
+                />
+                <Button label="Widen scope" variant="secondary" onPress={widenScope} />
+              </View>
+              {bagError && (
+                <ThemedText type="metadata" style={styles.errorText}>
+                  {bagError}
+                </ThemedText>
+              )}
+            </Card>
+          )}
+
+          {matches.length === 0 && !allDrawn && (
             <Card style={styles.emptyCard}>
               <ThemedText type="section">
                 {allStudied
@@ -240,7 +271,7 @@ export default function DrawScreen() {
       <View style={styles.footer}>
         <View style={styles.footerInner}>
           <ThemedText type="section" style={styles.matchCount}>
-            {matches.length.toLocaleString()} {matches.length === 1 ? 'talk matches' : 'talks match'}
+            {matches.length.toLocaleString()} {matches.length === 1 ? 'talk' : 'talks'} to draw
           </ThemedText>
           <Button
             label="Draw"
@@ -483,6 +514,9 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     gap: Spacing.md,
+  },
+  errorText: {
+    color: Palette.terracotta,
   },
   emptyActions: {
     flexDirection: 'row',
