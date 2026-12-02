@@ -73,10 +73,21 @@ export function HeroBanner({ source, children }: { source: number; children: Rea
  * alike since it's a light glow, not a shadow. Zero offset + radius
  * produces an even halo in every direction rather than a directional
  * drop shadow.
+ *
+ * The CSS `textShadow` string only works on web; iOS/Android silently
+ * ignore it, which left native hero text with no halo at all (subheads
+ * got lost in the photo). Native needs the separate textShadow* props.
+ * Native draws a single shadow, so it uses a fully opaque color and a
+ * slightly larger radius to read about as strong as the web halo.
  */
-export const HeroTextGlow = {
-  textShadow: '0px 0px 6px rgba(247, 244, 239, 0.95)',
-} as const;
+export const HeroTextGlow = Platform.select({
+  web: { textShadow: '0px 0px 6px rgba(247, 244, 239, 0.95)' },
+  default: {
+    textShadowColor: Palette.canvas,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+}) as object;
 
 const styles = StyleSheet.create({
   container: {
