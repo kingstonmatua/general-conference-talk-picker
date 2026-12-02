@@ -6,6 +6,7 @@ Full decisions in **`BAG_PLAN.md`**. Short version: drawing a talk takes it out 
 
 - **Supabase:** `supabase/draw-bag.sql` (`drawn_talks` + RLS) **was run by Kingston on 2026-12-02** ("Success").
 - **Tested:** guest flows in Chrome by Claude; **signed-in sync web ↔ iPhone (Expo Go) and guest→account carry-over tested by Kingston: "everything worked."** Sync happens on load (no realtime), so the other device needs a reload.
+- **Stat tiles fix (`14ad1ff`):** tiles use `flexBasis: 160` (not `flex: 1`); basis 0 inside the tappable tile's Pressable broke the wrapped row on iOS. Kingston confirmed fixed on iPhone.
 - **Still to do:** deploy web (`npm run deploy:web`) + new EAS iOS build to ship this, the SDK 58 upgrade and the hero glow (section below). App Store "What's New" should mention the bag.
 
 ## 2026-12-02: Expo SDK 58 upgrade + hero text glow (local on `v2`, not pushed, not deployed)
