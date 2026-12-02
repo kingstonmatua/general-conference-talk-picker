@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Link, useRouter } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
 import { Children } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { Button } from './ui/button';
 import { Icon, Ionicons, type AppIconName } from './ui/icon';
@@ -115,7 +115,7 @@ function SidebarNavItem({
 
   if (isPhoneWeb) {
     return (
-      <Pressable {...pressableProps} style={({ pressed }) => [styles.barItem, pressed && styles.pressed]}>
+      <Pressable {...(pressableProps as PressableProps)} style={({ pressed }) => [styles.barItem, pressed && styles.pressed]}>
         <Icon name={icon} size={22} color={color} />
         <ThemedText type="metadata" style={[styles.barItemLabel, { color }]}>
           {children}
@@ -125,7 +125,7 @@ function SidebarNavItem({
   }
 
   return (
-    <Pressable {...pressableProps} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable {...(pressableProps as PressableProps)} style={({ pressed }) => pressed && styles.pressed}>
       <View style={styles.sidebarItem}>
         <Icon name={icon} size={20} color={color} />
         <ThemedText type="control" style={[styles.sidebarItemLabel, { color }]}>

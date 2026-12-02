@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from './themed-text';
@@ -83,7 +83,7 @@ function BarItem({
 }: TabTriggerSlotProps & { icon: AppIconName; forceFocused?: boolean }) {
   const color = isFocused || forceFocused ? Palette.purpleInk : Palette.secondaryInk;
   return (
-    <Pressable {...pressableProps} style={styles.barItem}>
+    <Pressable {...(pressableProps as PressableProps)} style={styles.barItem}>
       <Icon name={icon} size={22} color={color} />
       <ThemedText type="metadata" style={[styles.barItemLabel, { color }]}>
         {children}
