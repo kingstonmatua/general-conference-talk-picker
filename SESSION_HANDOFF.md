@@ -1,5 +1,12 @@
 # General Conference Talk Picker V2 — Session Handoff
 
+## 2026-12-02: Expo SDK 58 upgrade + hero text glow (local on `v2`, not pushed, not deployed)
+
+- **Why:** Expo Go on Kingston's iPhone auto-updated to SDK 58 and refused to open the SDK 57 app ("Project is incompatible with this version of Expo Go"). Older Expo Go can't be installed on iOS, so the upgrade was required to test on a phone at all. Also groundwork for Apple's April 2027 iOS 27 SDK requirement (Expo says SDK 58 is "built for iOS 27"; whether EAS's build image uses Xcode 27 is **not yet confirmed**).
+- **Upgrade (`75dd015`):** SDK 58, React Native 0.88.1, React 19.3. The package-lock had to be regenerated (stale 57 entries caused an ERESOLVE peer conflict on expo-symbols). Type fixes: `use-theme.ts` (`useColorScheme` no longer returns `'unspecified'`) and a `PressableProps` cast on tab-bar items (expo-router/ui ref typing glitch, no runtime change). expo-doctor 20/20, tsc clean, `npm run build:web` exports fine, web checked in Chrome. Expo Router's SDK 58 breaking changes don't touch this app (`web.output: "static"` is explicit; no `+html.tsx`, `expo-router/head`, `initialRouteName`, `freezeOnBlur` or react-navigation imports).
+- **Hero text (`dd87b26`, `4e3f95e`):** the old per-letter `HeroTextGlow` used a CSS `textShadow` string, which iOS ignores, so native hero subheads were unreadable on busy photos. Replaced (Kingston's request) by one soft cream cloud behind the whole headline + subhead block in `hero-banner.tsx` (`textGlow`: translucent canvas fill + `boxShadow: 0 0 36px 28px`). **Kingston approved the look: "that is perfect."** `HeroTextGlow` no longer exists.
+- **Still to do:** a full click-through on a real iPhone via Expo Go on SDK 58; web deploy (`npm run deploy:web`) and a new EAS iOS build to ship both; confirm the EAS image builds with the iOS 27 SDK.
+
 Last updated: 2026-10-20. **Social Update 1 is merged into `v2` and pushed to GitHub** (`origin/v2` = local `v2` as of 2026-10-20); this folder is checked out on `v2`. Web is live with it; iOS 1.1 (build 6) is **in App Review** (auto-release on approval). Build 1.0.0 (5) is what's live on the App Store until then. Next phase: Update 2 (the Wall). Read the section directly below plus `SOCIAL_PLAN.md` (its Status list is the most detailed record) first.
 
 ## Social phase — started 2026-10-05 (branch `feature/social`)
