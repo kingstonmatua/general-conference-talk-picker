@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { UsernameForm } from '@/components/username-form';
 import { Card } from '@/components/ui/card';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
-import { HeroBanner, HeroTextGlow } from '@/components/ui/hero-banner';
+import { HeroBanner } from '@/components/ui/hero-banner';
 import { Pill } from '@/components/ui/pill';
 import { BottomTabInset, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
@@ -120,11 +120,9 @@ const styles = StyleSheet.create({
   },
   heroHeadline: {
     color: Palette.purpleInk,
-    ...HeroTextGlow,
   },
   heroSubhead: {
     color: '#47444B',
-    ...HeroTextGlow,
   },
   content: {
     width: '100%',

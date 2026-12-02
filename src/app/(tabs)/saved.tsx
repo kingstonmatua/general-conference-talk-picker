@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { BrowseViewToggle } from '@/components/ui/browse-view-toggle';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
 import { ConferenceFilterBar, ConferenceFilterModal, useConferenceFilters } from '@/components/ui/conference-filters';
-import { HeroBanner, HeroTextGlow } from '@/components/ui/hero-banner';
+import { HeroBanner } from '@/components/ui/hero-banner';
 import { Pill } from '@/components/ui/pill';
 import { SearchField } from '@/components/ui/search-field';
 import { TalkCard } from '@/components/ui/talk-card';
@@ -136,13 +136,11 @@ const styles = StyleSheet.create({
   },
   heroHeadline: {
     color: Palette.purpleInk,
-    ...HeroTextGlow,
   },
   heroSubhead: {
     // Darker than the app's usual secondaryInk gray — scoped to just
     // the hero subhead, not the shared token used elsewhere.
     color: '#47444B',
-    ...HeroTextGlow,
   },
   pillRow: {
     flexDirection: 'row',

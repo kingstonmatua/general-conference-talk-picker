@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
 import { ConferenceFilterBar, ConferenceFilterModal, useConferenceFilters } from '@/components/ui/conference-filters';
-import { HeroBanner, HeroTextGlow } from '@/components/ui/hero-banner';
+import { HeroBanner } from '@/components/ui/hero-banner';
 import { StatTile } from '@/components/ui/stat-tile';
 import { BottomTabInset, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 import { TALKS } from '@/data/talks';
@@ -206,13 +206,11 @@ const styles = StyleSheet.create({
   },
   heroHeadline: {
     color: Palette.purpleInk,
-    ...HeroTextGlow,
   },
   heroSubhead: {
     // Darker than the app's usual secondaryInk gray — scoped to just
     // the hero subhead, not the shared token used elsewhere.
     color: '#47444B',
-    ...HeroTextGlow,
   },
   scopeRow: {
     gap: Spacing.sm,

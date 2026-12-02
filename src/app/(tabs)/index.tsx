@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
-import { HeroBanner, HeroTextGlow } from '@/components/ui/hero-banner';
+import { HeroBanner } from '@/components/ui/hero-banner';
 import { StatTile } from '@/components/ui/stat-tile';
 import { TalkCard } from '@/components/ui/talk-card';
 import { BottomTabInset, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
@@ -131,13 +131,11 @@ const styles = StyleSheet.create({
   },
   heroHeadline: {
     color: Palette.purpleInk,
-    ...HeroTextGlow,
   },
   heroSubhead: {
     // Darker than the app's usual secondaryInk gray — scoped to just
     // the hero subhead, not the shared token used elsewhere.
     color: '#47444B',
-    ...HeroTextGlow,
   },
   dailyMomentCard: {
     gap: Spacing.sm,

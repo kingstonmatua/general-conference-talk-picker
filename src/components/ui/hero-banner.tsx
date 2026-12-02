@@ -61,33 +61,12 @@ export function HeroBanner({ source, children }: { source: number; children: Rea
         style={StyleSheet.absoluteFill}
       />
       <BrandedHeaderRow />
-      <View style={styles.content}>{children}</View>
+      <View style={styles.content}>
+        <View style={styles.textGlow}>{children}</View>
+      </View>
     </View>
   );
 }
-
-/**
- * Spread onto a hero headline/subhead's own style — a soft light halo
- * hugging the glyphs themselves, not a box or a photo-wide wash (both
- * tried and rejected). Reads against light and dark parts of the photo
- * alike since it's a light glow, not a shadow. Zero offset + radius
- * produces an even halo in every direction rather than a directional
- * drop shadow.
- *
- * The CSS `textShadow` string only works on web; iOS/Android silently
- * ignore it, which left native hero text with no halo at all (subheads
- * got lost in the photo). Native needs the separate textShadow* props.
- * Native draws a single shadow, so it uses a fully opaque color and a
- * slightly larger radius to read about as strong as the web halo.
- */
-export const HeroTextGlow = Platform.select({
-  web: { textShadow: '0px 0px 6px rgba(247, 244, 239, 0.95)' },
-  default: {
-    textShadowColor: Palette.canvas,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
-  },
-}) as object;
 
 const styles = StyleSheet.create({
   container: {
@@ -105,7 +84,19 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.xl,
+  },
+  // One soft cream glow behind the headline + subhead as a whole (Kingston,
+  // 2026-12-02), replacing the per-letter text halo. A translucent canvas
+  // fill plus a wide, blurred box shadow of the same color, so there's no
+  // visible edge: it fades out into the photo. Hugs the text's width
+  // (alignSelf) rather than spanning the hero. boxShadow with blur+spread
+  // works on web and natively (new architecture).
+  textGlow: {
+    alignSelf: 'flex-start',
     gap: Spacing.xs,
+    borderRadius: 32,
+    backgroundColor: 'rgba(247, 244, 239, 0.6)',
+    boxShadow: '0px 0px 36px 28px rgba(247, 244, 239, 0.6)',
   },
   // react-native-web's core Image defaults an unstyled dimension to the
   // source asset's own intrinsic pixel size (1774x887) rather than
