@@ -1,7 +1,9 @@
+import { Link, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formatShortDate, TalkListRow } from '@/components/talk-list-row';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
 import { GuestSignUpCard } from '@/components/ui/guest-sign-up-card';
@@ -9,18 +11,41 @@ import { ConferenceFilterBar, ConferenceFilterModal, useConferenceFilters } from
 import { HeroBanner } from '@/components/ui/hero-banner';
 import { StatTile } from '@/components/ui/stat-tile';
 import { BottomTabInset, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
-import { TALKS } from '@/data/talks';
+import { getTalkById, TALKS, type Talk } from '@/data/talks';
 import { useAuth } from '@/hooks/use-auth';
+import { useDrawBag } from '@/hooks/use-draw-bag';
 import { useTalkStatus } from '@/hooks/use-talk-status';
 
 const MONTH_NAMES: Record<number, string> = { 4: 'April', 10: 'October' };
 const RECENT_GROUP_LIMIT = 3;
+const RECENT_ACTIVITY_LIMIT = 6;
+
+type Activity = { kind: 'Drawn' | 'Studied'; talk: Talk; at: string };
 
 type GroupAgg = { label: string; studied: number; total: number; latestStudiedAt: string };
 
 export default function ProgressScreen() {
   const { user } = useAuth();
   const { studiedCount, currentStreak, longestStreak, getStatus, studiedIdsByRecency } = useTalkStatus();
+  const { drawnIdsByRecency, drawnAt } = useDrawBag();
+  const router = useRouter();
+
+  // Latest draws and studies mixed together, newest first. A talk that was
+  // drawn and then studied shows up once for each. Not affected by the
+  // Progress scope filters (they only change the statistics).
+  const recentActivity = useMemo(() => {
+    const items: Activity[] = [];
+    for (const id of studiedIdsByRecency.slice(0, RECENT_ACTIVITY_LIMIT)) {
+      const talk = getTalkById(id);
+      const at = getStatus(id).studiedAt;
+      if (talk && at) items.push({ kind: 'Studied', talk, at });
+    }
+    for (const id of drawnIdsByRecency.slice(0, RECENT_ACTIVITY_LIMIT)) {
+      const talk = getTalkById(id);
+      if (talk && drawnAt[id]) items.push({ kind: 'Drawn', talk, at: drawnAt[id] });
+    }
+    return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, RECENT_ACTIVITY_LIMIT);
+  }, [studiedIdsByRecency, getStatus, drawnIdsByRecency, drawnAt]);
   // Replaces the old preset-based Scope (All Conferences/Last 5 Years/
   // Last 10 Years/Custom Range-disabled) with the same Year → Conference
   // → Session dropdowns Browse and Saved use — this instance is its own
@@ -123,7 +148,13 @@ export default function ProgressScreen() {
               </Card>
 
               <View style={styles.statsRow}>
-                <StatTile icon="studied" color="sage" value={String(studiedCount)} label="Talks studied" />
+                <StatTile
+                  icon="studied"
+                  color="sage"
+                  value={String(studiedCount)}
+                  label="Talks studied"
+                  onPress={() => router.push('/studied')}
+                />
                 <StatTile icon="streak" color="terracotta" value={String(currentStreak)} label="Day streak" />
                 <StatTile
                   icon="streakFilled"
@@ -132,6 +163,39 @@ export default function ProgressScreen() {
                   label="Longest streak"
                 />
               </View>
+
+              <View style={styles.sectionHeader}>
+                <ThemedText type="section">Recent activity</ThemedText>
+                <View style={styles.sectionLinks}>
+                  <Link href="/studied" asChild>
+                    <ThemedText type="control" style={{ color: Palette.conferencePurple }}>
+                      All studied →
+                    </ThemedText>
+                  </Link>
+                  <Link href="/drawn" asChild>
+                    <ThemedText type="control" style={{ color: Palette.conferencePurple }}>
+                      All drawn →
+                    </ThemedText>
+                  </Link>
+                </View>
+              </View>
+              <Card style={styles.activityCard}>
+                {recentActivity.map((item, i) => (
+                  <TalkListRow
+                    key={`${item.kind}-${item.talk.id}`}
+                    talk={item.talk}
+                    tag={item.kind}
+                    note={formatShortDate(item.at)}
+                    last={i === recentActivity.length - 1}
+                    onPress={() => router.push({ pathname: '/talk/[id]', params: { id: item.talk.id } })}
+                  />
+                ))}
+                {recentActivity.length === 0 && (
+                  <ThemedText type="body" themeColor="textSecondary" style={styles.activityEmpty}>
+                    Talks you draw and study will show up here.
+                  </ThemedText>
+                )}
+              </Card>
 
               <ThemedText type="section">Recently Studied Conferences</ThemedText>
               <View style={styles.list}>
@@ -229,6 +293,23 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     backgroundColor: Palette.champagne,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    rowGap: Spacing.xs,
+  },
+  sectionLinks: {
+    flexDirection: 'row',
+    gap: Spacing.lg,
+  },
+  activityCard: {
+    paddingVertical: Spacing.xs,
+  },
+  activityEmpty: {
+    paddingVertical: Spacing.md,
   },
   statsRow: {
     flexDirection: 'row',

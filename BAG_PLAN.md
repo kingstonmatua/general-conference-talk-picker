@@ -16,3 +16,9 @@ Branch: `feature/draw-bag` (off `v2`). Written 2026-12-02. Every decision below 
 - `supabase/draw-bag.sql`: table + RLS (owner select/insert/delete). `on delete cascade` from auth.users, so `delete_own_account()` needs no change.
 - Guest bag: AsyncStorage `gctp.drawBag.v1` ({ talkId: drawnAtISO }). On sign-in it's upserted into `drawn_talks` (existing rows win) and cleared locally.
 - `src/hooks/use-draw-bag.tsx` (`DrawBagProvider`, between SocialProvider and DrawScopeProvider). `talksInScope` always excludes drawn talks.
+
+## Added 2026-12-02 (Kingston's request)
+
+- **Studied talks list:** new `/studied` screen (newest first, "Studied <date>", search, read-only: un-marking stays on the talk page). Opened from the "Talks studied" tile on Progress and "All studied →".
+- **Recent activity on Progress:** latest draws and studies mixed, newest first, tagged Drawn (lavender) / Studied (sage) with the date; links to All studied / All drawn. Not affected by the Progress scope filters.
+- Shared row: `src/components/talk-list-row.tsx` (replaces `bag/drawn-talk-row.tsx`).

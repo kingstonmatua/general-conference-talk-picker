@@ -32,6 +32,8 @@ type DrawnMap = Record<string, string>;
 type DrawBagContextValue = {
   loading: boolean;
   drawnIds: ReadonlySet<string>;
+  /** When each drawn talk was drawn (ISO timestamp), by talk id. */
+  drawnAt: Readonly<Record<string, string>>;
   /** Drawn talk ids, most recently drawn first. */
   drawnIdsByRecency: string[];
   isDrawn: (talkId: string) => boolean;
@@ -211,8 +213,8 @@ export function DrawBagProvider({ children }: { children: ReactNode }) {
   const isDrawn = useCallback((talkId: string) => drawnIds.has(talkId), [drawnIds]);
 
   const value = useMemo<DrawBagContextValue>(
-    () => ({ loading, drawnIds, drawnIdsByRecency, isDrawn, recordDraw, putBack, putBackAll }),
-    [loading, drawnIds, drawnIdsByRecency, isDrawn, recordDraw, putBack, putBackAll],
+    () => ({ loading, drawnIds, drawnAt: drawn, drawnIdsByRecency, isDrawn, recordDraw, putBack, putBackAll }),
+    [loading, drawnIds, drawn, drawnIdsByRecency, isDrawn, recordDraw, putBack, putBackAll],
   );
 
   return <DrawBagContext.Provider value={value}>{children}</DrawBagContext.Provider>;

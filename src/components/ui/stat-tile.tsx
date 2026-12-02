@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
@@ -16,14 +16,17 @@ export function StatTile({
   color,
   value,
   label,
+  onPress,
 }: {
   icon: AppIconName;
   color: keyof typeof SessionTagColors;
   value: string;
   label: string;
+  /** Makes the tile tappable (e.g. "Talks studied" opens the studied list). */
+  onPress?: () => void;
 }) {
   const { bg, text } = SessionTagColors[color];
-  return (
+  const tile = (
     <Card style={styles.card}>
       <View style={[styles.iconBadge, { backgroundColor: bg }]}>
         <Icon name={icon} size={20} color={text} />
@@ -38,9 +41,26 @@ export function StatTile({
       </View>
     </Card>
   );
+  if (!onPress) return tile;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${value} ${label}`}
+      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}>
+      {tile}
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
+  pressable: {
+    flex: 1,
+    minWidth: 160,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

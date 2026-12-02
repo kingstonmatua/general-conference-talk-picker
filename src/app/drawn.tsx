@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DrawnTalkRow } from '@/components/bag/drawn-talk-row';
+import { formatShortDate, TalkListRow } from '@/components/talk-list-row';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -28,7 +28,7 @@ type Step =
  */
 export default function DrawnTalksScreen() {
   const router = useRouter();
-  const { drawnIdsByRecency, putBack, putBackAll } = useDrawBag();
+  const { drawnIdsByRecency, drawnAt, putBack, putBackAll } = useDrawBag();
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [step, setStep] = useState<Step | null>(null);
@@ -137,12 +137,14 @@ export default function DrawnTalksScreen() {
 
               <Card style={styles.listCard}>
                 {filtered.slice(0, visible).map((talk, i, shown) => (
-                  <DrawnTalkRow
+                  <TalkListRow
                     key={talk.id}
                     talk={talk}
                     last={i === shown.length - 1}
                     onPress={() => openTalk(talk.id)}
-                    onPutBack={async () => setError(await putBack([talk.id]))}
+                    note={`Drawn ${formatShortDate(drawnAt[talk.id])}`}
+                    actionLabel="Put back"
+                    onAction={async () => setError(await putBack([talk.id]))}
                   />
                 ))}
                 {filtered.length === 0 && (

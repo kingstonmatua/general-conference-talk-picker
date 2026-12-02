@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DrawnTalkRow } from '@/components/bag/drawn-talk-row';
+import { formatShortDate, TalkListRow } from '@/components/talk-list-row';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -22,7 +22,7 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { studiedCount, favoriteIds, currentStreak, getStatus, markStudied } = useTalkStatus();
   const router = useRouter();
-  const { drawnIdsByRecency, putBack } = useDrawBag();
+  const { drawnIdsByRecency, drawnAt, putBack } = useDrawBag();
   const [bagError, setBagError] = useState<string | null>(null);
 
   // "Your bag": how many talks are left to draw, plus the latest draws so
@@ -97,12 +97,14 @@ export default function HomeScreen() {
                   Recent draws
                 </ThemedText>
                 {recentDraws.map((talk, i) => (
-                  <DrawnTalkRow
+                  <TalkListRow
                     key={talk.id}
                     talk={talk}
                     last={i === recentDraws.length - 1}
                     onPress={() => router.push({ pathname: '/talk/[id]', params: { id: talk.id } })}
-                    onPutBack={async () => setBagError(await putBack([talk.id]))}
+                    note={`Drawn ${formatShortDate(drawnAt[talk.id])}`}
+                    actionLabel="Put back"
+                    onAction={async () => setBagError(await putBack([talk.id]))}
                   />
                 ))}
               </View>

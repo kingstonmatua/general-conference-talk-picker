@@ -43,6 +43,7 @@ export default function RootLayout() {
               <Stack.Screen name="invite/[token]" />
               <Stack.Screen name="draw" />
               <Stack.Screen name="drawn" />
+              <Stack.Screen name="studied" />
               <Stack.Screen name="account" />
               <Stack.Screen name="privacy" />
               <Stack.Screen name="support" />
