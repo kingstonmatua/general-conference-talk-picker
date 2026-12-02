@@ -54,8 +54,13 @@ export function StatTile({
 }
 
 const styles = StyleSheet.create({
+  // flexBasis 160, not flex: 1 (basis 0): with basis 0, iOS measured the
+  // tile's text at ~zero width inside this extra wrapper, so the tile came
+  // out very tall and the wrapped row overflowed onto the next section.
   pressable: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 160,
     minWidth: 160,
   },
   pressed: {
@@ -74,7 +79,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    flex: 1,
+    // Same basis as `pressable`, so plain and tappable tiles share a
+    // row evenly and wrap the same way.
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 160,
     minWidth: 160,
   },
   iconBadge: {
