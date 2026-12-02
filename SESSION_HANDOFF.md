@@ -1,5 +1,14 @@
 # General Conference Talk Picker V2 — Session Handoff
 
+## 2026-12-02: Version 1.2.0 (everything below in this date's sections)
+
+Contents: SDK 58 upgrade, hero text glow, draw bag (`BAG_PLAN.md`), studied list + Recent activity, stat tile iOS fix, plus:
+- **Time zone streaks:** `supabase/timezone.sql` (`user_timezones`, `set_my_timezone()`, `user_tz()`, new `get_study_streaks()` and `get_friends_leaderboard()`). **Run by Kingston 2026-12-02 (3 parts, all Success).** Tested in PGlite first (12 checks). App saves the device zone on sign-in. Streaks use each person's zone; leaderboard week/month use the viewer's; no saved zone = UTC (old behavior). schema.sql/social.sql carry "superseded" notes on the old functions.
+- **Refresh on return:** `src/hooks/use-app-foreground.ts` (AppState; web = page visibility), min 15s apart; refetches talk_status, streaks and drawn_talks. Verified on web and by Kingston on iPhone.
+- **Privacy page** updated (draw history, time zone; Last updated Dec 2, 2026). App Privacy label in App Store Connect: draw history fits the existing "Other User Content"; time zone isn't location data.
+- **eas.json** production pins `ios.image: macos-tahoe-26.6-xcode-27.2` (Xcode 27 → iOS 27 SDK, for Apple's April 2027 rule; the `sdk-58` alias pointed at a 27.1 RC).
+- Version **1.2.0**. Next: Kingston's EAS build + submit; then test an invite link on a real iPhone (left over from 1.1).
+
 ## 2026-12-02: Draw bag + studied list (merged into `v2`, not pushed, not deployed)
 
 Full decisions in **`BAG_PLAN.md`**. Short version: drawing a talk takes it out of a "bag" (separate from studied). Undo bar after a draw; Home "Your bag" card (talks left, last 3 draws, Put back); `/drawn` screen (search, Put back, Put back… all / by speaker / by conference, with confirm); /draw explains an all-drawn scope and offers to put those back. Progress gained "Recent activity" (drawn + studied mixed) and `/studied` (every studied talk with date; the "Talks studied" tile opens it).

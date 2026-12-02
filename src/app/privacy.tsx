@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Ionicons } from '@/components/ui/icon';
 import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 
-const LAST_UPDATED = 'October 20, 2026';
+const LAST_UPDATED = 'December 2, 2026';
 const CONTACT_EMAIL = 'kingstonmatua9@gmail.com';
 
 /**
@@ -55,9 +55,12 @@ export default function PrivacyScreen() {
           </ThemedText>
           <ThemedText type="body" style={styles.paragraph}>
             Once signed in, the app stores the study activity you generate: which talks you've
-            marked as studied or saved as a favorite, and the dates you studied them (used to
-            calculate your study streak). If you add a profile picture, that image is stored on
-            our behalf by Supabase.
+            marked as studied or saved as a favorite, the dates you studied them (used to
+            calculate your study streak), and which talks you've drawn and when (your draw
+            bag). It also stores your device's time zone setting (for example,
+            "America/Denver") so your streak counts days in your own local time — not your
+            location. If you add a profile picture, that image is stored on our behalf by
+            Supabase.
           </ThemedText>
           <ThemedText type="body" style={styles.paragraph}>
             If you use the Social tab, you choose a username. Other signed-in users can find
@@ -66,7 +69,7 @@ export default function PrivacyScreen() {
           </ThemedText>
           <ThemedText type="body" style={styles.paragraph}>
             You can browse and draw talks without creating an account — in that case, none of
-            the above is collected, and nothing is stored beyond your device.
+            the above is collected, and your draw bag is stored only on your device.
           </ThemedText>
 
           <ThemedText type="section" style={styles.heading}>
@@ -74,7 +77,7 @@ export default function PrivacyScreen() {
           </ThemedText>
           <ThemedText type="body" style={styles.paragraph}>
             This information is used only to run the app's core features for you: signing you
-            in, showing your saved and studied talks, calculating your progress and study streak,
+            in, showing your saved, studied and drawn talks, calculating your progress and study streak,
             and showing you and your friends on the leaderboard. We don't sell your data, use it for advertising, or share it with anyone
             beyond the service providers below.
           </ThemedText>
