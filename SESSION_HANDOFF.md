@@ -1,5 +1,13 @@
 # General Conference Talk Picker V2 — Session Handoff
 
+## 2026-12-02: Draw bag + studied list (merged into `v2`, not pushed, not deployed)
+
+Full decisions in **`BAG_PLAN.md`**. Short version: drawing a talk takes it out of a "bag" (separate from studied). Undo bar after a draw; Home "Your bag" card (talks left, last 3 draws, Put back); `/drawn` screen (search, Put back, Put back… all / by speaker / by conference, with confirm); /draw explains an all-drawn scope and offers to put those back. Progress gained "Recent activity" (drawn + studied mixed) and `/studied` (every studied talk with date; the "Talks studied" tile opens it).
+
+- **Supabase:** `supabase/draw-bag.sql` (`drawn_talks` + RLS) **was run by Kingston on 2026-12-02** ("Success").
+- **Tested:** guest flows in Chrome by Claude; **signed-in sync web ↔ iPhone (Expo Go) and guest→account carry-over tested by Kingston: "everything worked."** Sync happens on load (no realtime), so the other device needs a reload.
+- **Still to do:** deploy web (`npm run deploy:web`) + new EAS iOS build to ship this, the SDK 58 upgrade and the hero glow (section below). App Store "What's New" should mention the bag.
+
 ## 2026-12-02: Expo SDK 58 upgrade + hero text glow (local on `v2`, not pushed, not deployed)
 
 - **Why:** Expo Go on Kingston's iPhone auto-updated to SDK 58 and refused to open the SDK 57 app ("Project is incompatible with this version of Expo Go"). Older Expo Go can't be installed on iOS, so the upgrade was required to test on a phone at all. Also groundwork for Apple's April 2027 iOS 27 SDK requirement (Expo says SDK 58 is "built for iOS 27"; whether EAS's build image uses Xcode 27 is **not yet confirmed**).
