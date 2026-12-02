@@ -27,7 +27,7 @@ export function StatTile({
 }) {
   const { bg, text } = SessionTagColors[color];
   const tile = (
-    <Card style={styles.card}>
+    <Card style={[styles.card, onPress && styles.cardInPressable]}>
       <View style={[styles.iconBadge, { backgroundColor: bg }]}>
         <Icon name={icon} size={20} color={text} />
       </View>
@@ -60,6 +60,15 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  // Inside the Pressable, the card must size to its content. Its own
+  // `flex: 1` (flexBasis 0) in the Pressable's column made iOS compute a
+  // bogus height: tall tiles, and the wrapped third tile drawn over the
+  // next section (2026-12-02). Web wasn't affected.
+  cardInPressable: {
+    flexBasis: 'auto',
+    flexGrow: 1,
+    minWidth: 0,
   },
   card: {
     flexDirection: 'row',
