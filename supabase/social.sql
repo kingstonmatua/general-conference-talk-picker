@@ -549,6 +549,8 @@ $body$;
 -- matching get_study_streaks() in schema.sql.
 -- % of all talks is computed in the app (the talk count lives in the bundle).
 
+-- NOTE: superseded by supabase/timezone.sql (streaks in each member's time
+-- zone, week/month in the viewer's). Edit that version, not this one.
 create or replace function public.get_friends_leaderboard()
 returns table (
   user_id uuid,

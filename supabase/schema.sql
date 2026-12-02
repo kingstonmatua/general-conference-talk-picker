@@ -167,6 +167,8 @@ $body$;
 -- before it's even over). longest_streak is the longest such run ever.
 -- Always derived live from study_events — never cached/stored.
 
+-- NOTE: superseded by supabase/timezone.sql (study days in the user's own
+-- time zone). Edit that version, not this one.
 create or replace function public.get_study_streaks()
 returns table (current_streak integer, longest_streak integer)
 language sql

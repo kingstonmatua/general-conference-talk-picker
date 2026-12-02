@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { useAppForeground } from '@/hooks/use-app-foreground';
 import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase';
 
@@ -21,6 +22,23 @@ type TalkStatusContextValue = {
 
 const EMPTY_STATUS: Status = { isStudied: false, isFavorite: false, studiedAt: null };
 
+/** This device's IANA time zone (e.g. "America/Denver"), or null if unknown. */
+function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
+function toStatusMap(rows: { talk_id: string; is_studied: boolean; is_favorite: boolean; studied_at: string | null }[]) {
+  const next: Record<string, Status> = {};
+  for (const row of rows) {
+    next[row.talk_id] = { isStudied: row.is_studied, isFavorite: row.is_favorite, studiedAt: row.studied_at };
+  }
+  return next;
+}
+
 const TalkStatusContext = createContext<TalkStatusContextValue | null>(null);
 
 export function TalkStatusProvider({ children }: { children: ReactNode }) {
@@ -38,6 +56,13 @@ export function TalkStatusProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // The signed-in user right now, so a slow refresh can't apply to the
+  // wrong account after a sign-out or account switch.
+  const userIdRef = useRef<string | null>(user?.id ?? null);
+  useEffect(() => {
+    userIdRef.current = user?.id ?? null;
+  }, [user]);
+
   useEffect(() => {
     if (!user) {
       setStatusByTalkId({});
@@ -45,7 +70,15 @@ export function TalkStatusProvider({ children }: { children: ReactNode }) {
       setLongestStreak(0);
       return;
     }
-    refreshStreaks();
+    // Streaks count days in the user's own time zone (supabase/timezone.sql),
+    // so save it first. If that SQL isn't installed yet the call just fails
+    // and streaks stay in UTC, as before.
+    const tz = deviceTimeZone();
+    if (tz) {
+      supabase.rpc('set_my_timezone', { p_timezone: tz }).then(() => refreshStreaks());
+    } else {
+      refreshStreaks();
+    }
     let cancelled = false;
     setLoading(true);
     supabase
@@ -53,23 +86,25 @@ export function TalkStatusProvider({ children }: { children: ReactNode }) {
       .select('talk_id, is_studied, is_favorite, studied_at')
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (!error && data) {
-          const next: Record<string, Status> = {};
-          for (const row of data) {
-            next[row.talk_id] = {
-              isStudied: row.is_studied,
-              isFavorite: row.is_favorite,
-              studiedAt: row.studied_at,
-            };
-          }
-          setStatusByTalkId(next);
-        }
+        if (!error && data) setStatusByTalkId(toStatusMap(data));
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
   }, [user, refreshStreaks]);
+
+  // Coming back to the app: pick up talks studied or saved on another device,
+  // and streaks (which also roll over at midnight).
+  const refreshFromServer = useCallback(async () => {
+    const forUser = userIdRef.current;
+    if (!forUser) return;
+    refreshStreaks();
+    const { data, error } = await supabase.from('talk_status').select('talk_id, is_studied, is_favorite, studied_at');
+    if (error || !data || forUser !== userIdRef.current) return;
+    setStatusByTalkId(toStatusMap(data));
+  }, [refreshStreaks]);
+  useAppForeground(refreshFromServer);
 
   const getStatus = useCallback(
     (talkId: string) => statusByTalkId[talkId] ?? EMPTY_STATUS,

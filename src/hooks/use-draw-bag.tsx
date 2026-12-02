@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
+import { useAppForeground } from '@/hooks/use-app-foreground';
 import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase';
 
@@ -80,6 +81,12 @@ export function DrawBagProvider({ children }: { children: ReactNode }) {
   // guests go to AsyncStorage only once it has been read, so an early draw
   // can't overwrite a saved bag that hasn't loaded yet.
   const guestReadyRef = useRef(false);
+  // The signed-in user right now, so a slow refresh can't apply to the
+  // wrong account after a sign-out or account switch.
+  const userIdRef = useRef(userId);
+  useEffect(() => {
+    userIdRef.current = userId;
+  }, [userId]);
 
   useEffect(() => {
     if (isServerRender) return;
@@ -127,6 +134,19 @@ export function DrawBagProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [userId, setBoth]);
+
+  // Coming back to the app: pick up draws / put-backs made on another
+  // device. Signed-in only — a guest's bag lives on this device alone.
+  const refreshFromServer = useCallback(async () => {
+    if (!userId) return;
+    const forUser = userId;
+    const { data, error } = await supabase.from('drawn_talks').select('talk_id, drawn_at');
+    if (error || !data || forUser !== userIdRef.current) return;
+    const next: DrawnMap = {};
+    for (const row of data) next[row.talk_id] = row.drawn_at;
+    setBoth(next);
+  }, [userId, setBoth]);
+  useAppForeground(refreshFromServer);
 
   const saveGuest = useCallback((next: DrawnMap) => {
     if (isServerRender || !guestReadyRef.current) return;
