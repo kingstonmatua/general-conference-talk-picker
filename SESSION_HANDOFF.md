@@ -7,7 +7,8 @@ Contents: SDK 58 upgrade, hero text glow, draw bag (`BAG_PLAN.md`), studied list
 - **Refresh on return:** `src/hooks/use-app-foreground.ts` (AppState; web = page visibility), min 15s apart; refetches talk_status, streaks and drawn_talks. Verified on web and by Kingston on iPhone.
 - **Privacy page** updated (draw history, time zone; Last updated Dec 2, 2026). App Privacy label in App Store Connect: draw history fits the existing "Other User Content"; time zone isn't location data.
 - **eas.json** production pins `ios.image: macos-tahoe-26.6-xcode-27.2` (Xcode 27 → iOS 27 SDK, for Apple's April 2027 rule; the `sdk-58` alias pointed at a 27.1 RC).
-- Version **1.2.0**. Next: Kingston's EAS build + submit; then test an invite link on a real iPhone (left over from 1.1).
+- Version **1.2.0**. **Web deployed 2026-12-02** (gctalkpicker.app verified). **iOS 1.2.0 (10)** built with EAS (commit `12573bc`, Xcode 27.2 image) and **submitted to App Review 2026-12-02** (Waiting for Review, automatic release). What's New used a short version (<170 chars).
+- **Next:** check App Store Connect for Apple's decision; once 1.2 is on Kingston's iPhone, test an invite link (should open the app, not Safari). Then the next version: speaker photos or the Wall (Social Update 2).
 
 ## 2026-12-02: Draw bag + studied list (merged into `v2`, not pushed, not deployed)
 
